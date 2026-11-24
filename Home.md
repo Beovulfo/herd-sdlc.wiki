@@ -1,1 +1,16 @@
-Welcome to the herd-sdlc wiki!
+# Herd wiki
+
+Details for [Herd](https://github.com/Beovulfo/herd-sdlc). The [README](https://github.com/Beovulfo/herd-sdlc#readme) has the main points.
+
+| Page | What is in it |
+| --- | --- |
+| [How Herd works](How-Herd-works) | Why, the steps, parallel tasks, architecture, autonomy rules |
+| [Quickstart](Quickstart) | Install, the first run, the opt-in options |
+| [Example](Example) | A task file, its evidence, the final report and the pull request |
+| [Attacks](Attacks) | The adversarial pass and its six standard attacks |
+| [Review](Review) | Who reviews, when a review counts, the limit |
+| [Hooks and guard](Hooks-and-guard) | The guard hook, the Stop gate, the stop record |
+| [Commands](Commands) | Every skill and command |
+| [Settings](Settings) | `herd.toml` and lint feedback |
+| [Benchmark](Benchmark) | Results, method, limits, run isolation |
+| [Design and roadmap](Design-and-roadmap) | Status in detail, designs, roadmap, development |
