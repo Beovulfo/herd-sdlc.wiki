@@ -53,7 +53,7 @@ Adversarial pass: 6 attempts recorded; bad-input passing (`python3 -m unittest t
 | C2 | passing | agent-proposed | `python3 -m unittest test_textutil.TestSlugify.test_empty` |
 ```
 
-The agent's final message to you is seven lines, filled from the report and linking it instead of repeating it:
+The agent's final message to you is six lines, filled from the report and linking it instead of repeating it:
 
 ```text
 Done: Add a slugify(text) function; committed on herd/slugify at 80f0fb5.
@@ -62,7 +62,6 @@ Not proven: nothing open.
 Caveats: found at 50s: an empty string crashed; fixed at 1m 10s: an empty string returns an empty string.
 Decisions: none recorded.
 Limits: ASCII text only; non-Latin scripts are not handled.
-Review: claude-sonnet-5-5 (sonnet, builder on sonnet; PASS; ran git diff or git show, read 1 of 1 changed code file): No Blocker or Major.
 ```
 
 With `herd pr`, the same evidence becomes the pull request description (abridged):
