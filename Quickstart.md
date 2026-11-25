@@ -2,6 +2,8 @@
 
 You need Claude Code, Python 3.11 or newer as `python3`, and a git repository. CI tests Python 3.13 only, so 3.11 and 3.12 are not tested in CI. With an older `python3` the hooks stay silent and do nothing, and the CLI says which version it needs.
 
+The builder model, the one that runs `/herd:run`, must be Sonnet or stronger. Haiku is not supported for reliable results: on Herd 0.12.13 it reached every store in 3 of 6 benchmark runs, against 5 of 6 for Sonnet ([#31](https://github.com/Beovulfo/herd-sdlc/issues/31)).
+
 ```text
 /plugin marketplace add Beovulfo/herd-sdlc
 /plugin install herd@herd-sdlc
