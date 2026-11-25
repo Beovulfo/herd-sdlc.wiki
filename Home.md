@@ -1,5 +1,7 @@
 # Herd wiki
 
+**Shift left, with autopilot.** Herd moves the hard questions to the plan: every attack on the program is written and checked before the code exists, and agents carry the work from there with evidence, not promises.
+
 Details for [Herd](https://github.com/Beovulfo/herd-sdlc). The [README](https://github.com/Beovulfo/herd-sdlc#readme) has the main points.
 
 | Page | What is in it |
