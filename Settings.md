@@ -5,9 +5,10 @@ All optional. Without a `herd.toml`, Herd uses the defaults below. This reposito
 | Table | Default | What it does |
 | --- | --- | --- |
 | `[floor]` | `high`: `migrations/**`, `auth/**`, `billing/**`, `herd.toml`; `medium`: `api/**`; any other path is medium | Path rules for the risk floor; a high floor means one approval question and no quick route |
+| `[models]` | `design = "sonnet"`, `build = "haiku"` | Which model designs (criteria, the "be specific" second look, the six attacks, the first verify) and which builds. Each is a tier (`haiku`, `sonnet`, `opus`) or a model name, matching any model id that contains it. Frozen at `herd init`; an unknown key or a blank value is refused |
 | `path_extensions` (top level) | `["py", "ts", "js", "sql", "toml", "json", "md"]` | File extensions `herd triage` reads as paths in a task description |
 | `[worktree] required = true` | off | Every task must start in its own worktree (`herd init --worktree`) |
-| `[pr] open = true` | off | `herd pr` may push the task branch and open its pull request without `--yes` |
+| `[pr] open = true` | off | `herd pr` may push the task branch and open its pull request without `--yes`; `--draft` and `--milestone NAME` are flags of `herd pr`, not settings |
 | `[guard]` | the built-in lists | `protected_paths` (globs relative to the project root) and `deny_commands` (token prefixes such as `"npm publish"`) add to the guard's lists; nothing can remove a built-in entry |
 | `[lint]` | off | Per-file lint after each edit, see below |
 

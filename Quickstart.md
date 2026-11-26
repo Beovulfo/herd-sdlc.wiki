@@ -1,8 +1,8 @@
 # Quickstart
 
-You need Claude Code, Python 3.11 or newer as `python3`, and a git repository. CI tests Python 3.13 only, so 3.11 and 3.12 are not tested in CI. With an older `python3` the hooks stay silent and do nothing, and the CLI says which version it needs.
+You need Claude Code, Python 3.11 or newer as `python3`, and a git repository. CI tests Python 3.11, 3.12 and 3.13. With an older `python3` the hooks stay silent and do nothing, and the CLI says which version it needs.
 
-The builder model, the one that runs `/herd:run`, must be Sonnet or stronger. Haiku is not supported for reliable results: on Herd 0.12.13 it reached every store in 3 of 6 benchmark runs, against 5 of 6 for Sonnet ([#31](https://github.com/Beovulfo/herd-sdlc/issues/31)).
+Since 0.14.0 the design and the build run on different models: by default Sonnet designs (criteria, a "be specific" second look, the six attacks) and Haiku builds. Herd tells your session which step to run itself and which to hand to its `herd-designer` or `herd-builder` subagent (`herd status` prints it). Change the models with `[models]` in `herd.toml` ([Settings](Settings)).
 
 ```text
 /plugin marketplace add Beovulfo/herd-sdlc
@@ -33,7 +33,7 @@ Herd creates the task, writes criteria with checks and shows them to you, runs t
 Two options are off by default; ask for them in the request, or switch them on in `herd.toml` ([settings](Settings)):
 
 ```text
-/herd:run In its own worktree, add a --json flag to the export command. Open a PR when done.
+/herd:run In its own worktree, add a --json flag to the export command. Open a draft PR when done.
 ```
 
-The task then runs on a new branch in its own worktree, cut from the branch you are on, and ends with a pull request whose description is the evidence.
+The task then runs on a new branch in its own worktree, cut from the branch you are on, and ends with a pull request whose description is the evidence (`herd pr --draft`, and `--milestone NAME` for a milestone). Every later `herd verify` refreshes that description.

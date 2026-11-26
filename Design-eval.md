@@ -26,4 +26,4 @@ What it shows:
 - **"Be specific" helps a strong designer.** On Haiku, it ends indecision, but always in a wrong model.
 - **Sonnet needs the second look.** It leaves the choice open at first. A sentence in the skill alone did not change that; the second look does.
 
-End to end, with Sonnet designing and Haiku building (3 runs, S, M and L stores): 39.3 of 40 stores valid, against 38.0 for Haiku alone, and no pick-cell losses. The design phase costs about $0.5 to $0.7 more per run (estimates at list prices). Herd 0.14.0 (planned, issue #102) makes this the design step. With 6 runs per arm the differences are not statistically significant: read them as direction, not proof.
+End to end, with Sonnet designing and Haiku building (3 runs, S, M and L stores): 39.3 of 40 stores valid, against 38.0 for Haiku alone, and no pick-cell losses. The design phase costs about $0.5 to $0.7 more per run (estimates at list prices). Since Herd 0.14.0 (issue #102) this is the design step: Sonnet designs and Haiku builds by default (`[models]` in [Settings](Settings)). With 6 runs per arm the differences are not statistically significant: read them as direction, not proof.

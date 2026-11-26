@@ -12,8 +12,8 @@ Details for [Herd](https://github.com/Beovulfo/herd-sdlc). The [README](https://
 | [Attacks](Attacks) | The adversarial pass and its six standard attacks |
 | [Design eval](Design-eval) | Which design step gets the right model of the problem before any code, measured |
 | [Review](Review) | The review was removed in 0.13.0, and why |
-| [Hooks and guard](Hooks-and-guard) | The guard hook, the Stop gate, the stop record |
+| [Hooks and guard](Hooks-and-guard) | The guard hook, the Stop gate, the stop record, the design hook |
 | [Commands](Commands) | Every skill and command |
-| [Settings](Settings) | `herd.toml` and lint feedback |
+| [Settings](Settings) | `herd.toml`: models, risk floor, worktree, PR, guard, lint |
 | [Benchmark](Benchmark) | Results, method, limits, run isolation |
 | [Design and roadmap](Design-and-roadmap) | Status in detail, designs, roadmap, development |

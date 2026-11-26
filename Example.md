@@ -30,30 +30,42 @@ Before any work, both checks fail, which proves they test something. After the w
 
 ```text
 $ herd verify
-2 passing, 0 failing, 0 unchecked
+2 passing, 0 failing, 0 unchecked (checks took 0.8 s)
 
 $ herd done
 done: evidence is fresh and passing (2 of 2 criteria proven)
 report: .herd/tasks/slugify/evidence.md
 ```
 
-`herd verify` lists a criterion only when it needs attention (failing, unchecked, or ran zero tests); `--verbose` lists all. The report in `evidence.md` (also `herd done --verbose`):
+`herd verify` lists a criterion only when it needs attention (failing, unchecked, or ran zero tests); `--verbose` lists all. It names any check that took over 60 s, and run again on an unchanged tree it runs no check and keeps the evidence (`--fresh` runs them all). The report in `evidence.md` (also `herd done --verbose`):
 
-```text
+````text
 # Evidence: slugify
+
+Goal: Add a slugify(text) function
+Run at 2026-11-23T10:02:11Z on commit 4cd7bd83130f
 Result: 2 passing, 0 failing, 0 unchecked
+Design: claude-sonnet-5-5, herd-designer (sonnet asked)
 First verify: 2 of 2 checks failed before the work
 Elapsed: 2m 05s from herd init to this verify; first verify at 0m 40s (wall clock, includes any waiting on the human)
 Test budget: Unit tests for the basic, empty and bad-input cases; no property tests
 Known limits: ASCII text only; non-Latin scripts are not handled
 Inputs (as you described them -> as the program receives them): a piece of text -> a string, as typed (readings: one line of typed text; text pasted with newlines and tabs)
 Adversarial pass: 6 attempts recorded; bad-input passing (`python3 -m unittest test_textutil.TestBadInput`); collision n/a: one value in, one value out; one-bad-part n/a: one value, no parts; recount passing (`python3 -m unittest test_textutil.TestRecount`); refusal passing (`python3 -m unittest test_textutil.TestBadInput`); other-reading passing (`python3 -m unittest test_textutil.TestReadings`)
-| id | status | source | check |
-| C1 | passing | human | `python3 -m unittest test_textutil.TestSlugify.test_basic` |
-| C2 | passing | agent-proposed | `python3 -m unittest test_textutil.TestSlugify.test_empty` |
-```
+Risk: medium
 
-The agent's final message to you is six lines, filled from the report and linking it instead of repeating it:
+| id | status | source | check |
+| --- | --- | --- | --- |
+| C1 | passing (0.4 s) | human | `python3 -m unittest test_textutil.TestSlugify.test_basic` |
+| C2 | passing (0.4 s) | agent-proposed | `python3 -m unittest test_textutil.TestSlugify.test_empty` |
+
+Example: `python3 -m textutil 'Hello, World!'`; expected "hello-world"; output tail:
+```
+hello-world
+```
+````
+
+The example is the `other-reading` attack's `--example` command and its `--expect` text, solved by hand before any code. The agent's final message to you is six lines, filled from the report and linking it instead of repeating it:
 
 ```text
 Done: Add a slugify(text) function; committed on herd/slugify at 80f0fb5.
