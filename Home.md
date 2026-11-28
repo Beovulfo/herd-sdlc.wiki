@@ -6,6 +6,8 @@ Details for [Herd](https://github.com/Beovulfo/herd-sdlc). The [README](https://
 
 | Page | What is in it |
 | --- | --- |
+| [Why Herd](Why-Herd) | The ideas behind it, what is different, when to use it and when to think twice |
+| [How Herd fills the gaps](Filling-the-gaps) | What Herd does about everything your request leaves out |
 | [How Herd works](How-Herd-works) | Why, the steps, parallel tasks, architecture, autonomy rules |
 | [Quickstart](Quickstart) | Install, what to write in a request, 9 copyable examples |
 | [Example](Example) | A task file, its evidence, the final report and the pull request |

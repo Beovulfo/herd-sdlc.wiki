@@ -40,7 +40,7 @@ One message, in a new session inside your project:
 | Constraints | no | "standard library only", "no new dependencies", "ASCII only". | Recorded with your request; Herd keeps the build within it. |
 | Options | no | "quick fix", "in its own worktree", "open a PR" or "open a draft PR", "confirm the criteria first". | Switch the route and the opt-in steps (see below). |
 
-You do not write `task.toml`, tests or checks yourself: Herd writes them, fills in 3 to 6 criteria in all (its own are marked `agent-proposed`), and shows you the table. It asks no clarifying questions; it states its assumptions instead. Only a high-risk change (for example under `migrations/**`, `auth/**` or `billing/**`) stops once for your approval before building.
+You do not write `task.toml`, tests or checks yourself: Herd writes them, fills in 3 to 6 criteria in all (its own are marked `agent-proposed`), and shows you the table. It asks no clarifying questions; it states its assumptions instead ([How Herd fills the gaps](Filling-the-gaps)). Only a high-risk change (for example under `migrations/**`, `auth/**` or `billing/**`) stops once for your approval before building.
 
 ### Words that matter
 

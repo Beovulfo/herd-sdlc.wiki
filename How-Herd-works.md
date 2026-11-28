@@ -6,7 +6,7 @@ Most agent workflows ask people to write long requirement lists, then trust the 
 | --- | --- |
 | A goal, and optionally criteria with a check for each | Plan, code, tests, attacks planned before the build, and **evidence** |
 
-You review evidence (command output, commit SHA, timestamps), not process.
+You review evidence (command output, commit SHA, timestamps), not process. The short version, with when to use Herd and when to think twice: [Why Herd](Why-Herd). What happens to everything a request leaves out: [How Herd fills the gaps](Filling-the-gaps).
 
 **Why use it**
 - **Done means proven.** A Stop hook blocks the agent from finishing until every check passes, with evidence newer than the last edit. It blocks only the session that owns the task, so a parent session that started a headless Herd session can stop.
