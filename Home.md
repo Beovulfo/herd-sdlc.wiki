@@ -7,7 +7,7 @@ Details for [Herd](https://github.com/Beovulfo/herd-sdlc). The [README](https://
 | Page | What is in it |
 | --- | --- |
 | [How Herd works](How-Herd-works) | Why, the steps, parallel tasks, architecture, autonomy rules |
-| [Quickstart](Quickstart) | Install, the first run, the opt-in options |
+| [Quickstart](Quickstart) | Install, what to write in a request, 9 copyable examples |
 | [Example](Example) | A task file, its evidence, the final report and the pull request |
 | [Attacks](Attacks) | The adversarial pass and its six standard attacks |
 | [Design eval](Design-eval) | Which design step gets the right model of the problem before any code, measured |

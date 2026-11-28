@@ -1,14 +1,39 @@
 # See it work
 
-Everything on this page is the real output of one headless `/herd:run` session with Herd 0.14.9 (Claude Code 2.1.332, main session on `claude-sonnet-5-5`, build step on a Haiku `herd-builder`), on 2026-11-26 in a new local repository holding only a README. The session took 2 min 42 s and cost $0.30. Paths to Herd's scripts are shortened to `herd`; anything else cut is marked `[trimmed: ...]`.
+This page follows one real Herd run from the request to the finished code. Every output block is copied from that run.
 
-The request:
+The run asked for a small Python function, `slugify`, that turns text like "Hello, World!" into "hello-world". It ran on 2026-11-26 in a new local repository that held only a README. It took 2 min 42 s and cost $0.30. It used Herd 0.14.9 and Claude Code 2.1.332: Sonnet (`claude-sonnet-5-5`) ran the main session, and a Haiku `herd-builder` subagent wrote the code. The output formats shown here are unchanged in Herd 0.14.13.
+
+In plain words, this is what happened:
+
+1. You ask for a change and say what "done" means.
+2. Herd writes that down as criteria. Each criterion gets a check: a command that passes or fails.
+3. Herd runs every check before writing any code. They all fail, which shows they really test something.
+4. Herd plans six ways to break the result (the attacks), then builds.
+5. Herd runs the checks again. When all pass, it writes the evidence and a short report.
+
+Words used on this page:
+
+| Word | Meaning |
+| --- | --- |
+| criterion | One thing that must be true when the work is done. |
+| check | The command that tests a criterion. Exit code 0 means it passed. |
+| `human` | A criterion in your own words. Herd copies it exactly and never changes it. |
+| `agent-proposed` | A criterion Herd added to cover what yours leave open. |
+| attack | A planned attempt to break the result, such as bad input. `n/a` means it does not apply to this task, with the reason. |
+| evidence | The saved output of the checks, with the commit and the time they ran. |
+
+Herd's script paths are shortened to `herd`. Anything else that was cut is marked `[trimmed: ...]`.
+
+## 1. The request
 
 ```text
 /herd:run Add a slugify(text) function in a new module textutil.py at the repository root, with unit tests in test_textutil.py (standard library unittest only). slugify lowercases ASCII text, turns each run of non-alphanumeric characters into one hyphen and strips leading and trailing hyphens, so slugify("Hello, World!") returns "hello-world". `python3 -m textutil TEXT` prints the slug. Criteria: Given 'Hello, World!', when slugify runs, then it returns 'hello-world'. ASCII text only. This repository has no remote: commit locally on the task branch, do not push and do not open a PR. Use a private folder from `mktemp -d` for any temporary file, never a fixed /tmp path.
 ```
 
-Before init, `herd status` says where each step runs:
+## 2. Who does what
+
+Before the task starts, `herd status` says which model does each step:
 
 ```text
 $ herd status
@@ -18,7 +43,11 @@ Build: spawn herd:herd-builder with model haiku
 no active task: run herd init <slug> "<goal>"
 ```
 
-The session model matched the design model, so the design ran in the main session; otherwise Herd asks for a `herd-designer` subagent on that model. The design wrote this task: the human's two criteria quoted word for word, three more proposed by the agent, and the inputs with two readings each.
+The session already ran on Sonnet, the design model, so it did the design itself. With another model, Herd would ask for a `herd-designer` subagent on Sonnet instead.
+
+## 3. The task Herd wrote
+
+The design step wrote this file, `.herd/tasks/slugify/task.toml`. C1 and C2 are the two criteria from the request, copied word for word. C3 to C5 are criteria Herd added. Each `[[inputs]]` entry lists two ways a person could read the request (`readings`), so the build cannot quietly pick the easier one.
 
 ```toml
 goal = "Add slugify(text) in textutil.py with unittest tests and a python3 -m textutil CLI"
@@ -68,7 +97,9 @@ source = "agent-proposed"
 check = "python3 -m unittest test_textutil.BadInput"
 ```
 
-Before any code, every check fails, which proves they test something. This first verify ran right after the six attacks were logged (output abridged: the six `noted (tried)` lines are cut):
+## 4. Every check fails first
+
+Herd ran the checks before writing any code. All of them failed, as they should: a check that passes before the work exists proves nothing. This run came right after Herd logged its six attacks (the six `noted (tried)` lines are cut):
 
 ```text
 $ herd verify
@@ -86,7 +117,9 @@ $ herd verify
   attack other-reading failing: --example python3 -m textutil '  A--b_2! ': exit 1, needs 0
 ```
 
-After the build, the last two commands of the session (the final report that `herd done` printed is shown further down):
+## 5. After the build, everything passes
+
+These are the last two commands of the session. The report that `herd done` printed is shown in section 7.
 
 ```text
 $ herd verify --fresh && herd done
@@ -99,7 +132,11 @@ final report (paste it as written):
 [trimmed: the final report, shown below]
 ```
 
-`herd verify` lists a criterion only when it needs attention (failing, unchecked, or ran zero tests) and lists every attack marked n/a; `--verbose` lists all. It names any check that took over 60 s, and run again on an unchanged tree it runs no check and keeps the evidence (`--fresh` runs them all). The report in `evidence.md` (also `herd status` and `herd done --verbose`):
+`herd verify` keeps its output short. It lists a criterion only when it needs attention: failing, unchecked, or a check that ran zero tests. It always lists attacks marked n/a, and it names any check that took over 60 s. Add `--verbose` to list everything. On an unchanged tree it runs no check and keeps the evidence it has; `--fresh` runs every check anyway.
+
+## 6. The evidence
+
+This is the full report in `evidence.md`. `herd status` and `herd done --verbose` print it too.
 
 ````text
 # Evidence: slugify
@@ -149,7 +186,11 @@ a-b-2
 ```
 ````
 
-The example is the `other-reading` attack's `--example` command and its `--expect` text, solved by hand before any code. The agent's final message is the report `herd done` printed, filled from the evidence and linking it instead of repeating it:
+The example at the end is a case Herd worked out by hand before writing any code: for the input `'  A--b_2! '` it expected `a-b-2`. It is the `--example` and `--expect` of the `other-reading` attack.
+
+## 7. The final report
+
+The agent ends with the short report that `herd done` printed. It is filled from the evidence and links to it:
 
 ```text
 Done: Add slugify(text) in textutil.py with unittest tests and a python3 -m textutil CLI; committed on herd/slugify at a5321d1.
@@ -161,7 +202,9 @@ Limits: ASCII only: any non-ASCII character is refused, not transliterated. The 
 Example: `python3 -m textutil '  A--b_2! '`; expected "a-b-2"; output tail: a-b-2
 ```
 
-With `herd pr`, the same evidence becomes the pull request description. This repository has no remote, so the body below was rendered by `herd.py`'s own `pr_body` function on the same task, without pushing:
+## 8. As a pull request
+
+With `herd pr`, the same evidence becomes the pull request description. This repository had no remote, so nothing was pushed. The text below comes from `herd.py`'s own `pr_body` function, run on the same task:
 
 ````markdown
 # Evidence: slugify
@@ -235,9 +278,11 @@ python3 -m unittest test_textutil.BadInput
 Opened by Herd with `herd pr`. Herd never merges: review the evidence above, then merge.
 ````
 
-Long check commands are cut in the table and shown in full under Reproduce.
+In the table, long check commands are cut short. The Reproduce section shows them in full.
 
-If the agent tries to finish while a check is failing, the Stop hook answers instead. This session never tried to stop early, so this one is not from the run; it is the message format of `herd gate`:
+## 9. If the agent tries to stop early
+
+While a check fails, the Stop hook refuses to let the agent finish and says what to fix. After 3 refused stops it lets the agent stop, so a stuck agent can ask you instead of looping. This session never tried to stop early, so the message below is not from the run. It shows the format `herd gate` uses:
 
 ```text
 {"decision": "block", "reason": "Herd task `slugify` is not done (1/3 stop attempts blocked).
