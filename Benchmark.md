@@ -1,6 +1,53 @@
 # Benchmark: with and without Herd
 
-## Latest: Herd 0.15.0 against 0.14.14, 0.14.13 and Sonnet (2026-11-29)
+## Latest: Herd against the same prompt with no plugin (2026-11-29)
+
+Herd (Sonnet designs, Haiku builds) was fully correct in 6 of 6 runs at $0.48 per run. Bare Sonnet, same prompt and no plugin, was fully correct in 3 of 6 at $0.52. Bare Opus was fully correct in 0 of 3 at $2.51.
+
+Every leg got the same prompt, word for word, in headless `claude -p` sessions (Claude Code 2.1.332, claude-*-5-5 models). The bare legs ran with no plugin installed. Scored strictly with the hidden verifier (48 stores: 40 in tiers S, M and L, 8 in XL) and the six-case robustness probe. Mean ± standard deviation:
+
+| | Herd 0.15.0 (Sonnet design + Haiku build) | Sonnet + Herd 0.14.14 | Sonnet, no plugin | Haiku, no plugin | Opus, no plugin |
+| --- | --- | --- | --- | --- | --- |
+| Runs | 6 | 3 | 6 | 3 | 3 |
+| Valid stores, of 48 | 48.0 ± 0.0 | 48.0 ± 0.0 | 23.8 ± 26.1 | 21.7 ± 16.6 | 7.7 ± 6.6 |
+| Runs with every store valid | 6 of 6 | 3 of 3 | 3 of 6 | 0 of 3 | 0 of 3 |
+| Bad inputs handled, of 6 | 6.0 ± 0.0 | 6.0 ± 0.0 | 4.3 ± 0.8 | 5.0 ± 1.0 | 4.0 ± 1.0 |
+| Cost per run | $0.48 ± 0.10 | $1.17 ± 0.24 | $0.52 ± 0.04 | $0.13 ± 0.07 | $2.51 ± 0.26 |
+| Active minutes per run | 9.3 ± 0.9 | 26.3 ± 8.3 | 9.9 ± 5.5 | 9.9 ± 4.0 | 12.6 ± 1.5 |
+
+Why the bare runs lost stores:
+
+| Failure | Sonnet, no plugin | Haiku, no plugin | Opus, no plugin | Herd (9 runs) |
+| --- | --- | --- | --- | --- |
+| Reports a time with a fixed part the request did not ask for (handover, setup or turns) | 3 of 6 | 0 of 3 | 1 of 3 | 0 |
+| Diagonal moves, which the store layout does not allow | 0 of 6 | 2 of 3 | 2 of 3 | 0 |
+| Crash on a product it refuses as unreachable | 0 of 6 | 1 of 3 | 0 of 3 | 0 |
+
+Limits:
+- One task and 3 to 6 runs per leg. A run's stores are close to all or nothing.
+- The request names the time to prepare a basket but gives no formula. A run that adds a fixed handover time still finds a correct route, yet reports a different time, so strict scoring marks every store wrong. With that fixed time set to 0, bare Sonnet scores 47.8 of 48 and bare Opus 23.7. Herd's design step pinned the time down before code in all 9 Herd runs.
+- The leak audit found only sandbox blocks (and a blocked npm call in two bare runs), so no run is excluded.
+
+<details><summary>Per run, bare legs</summary>
+
+| Leg | Run | Stores S+M+L, of 40 | XL, of 8 | Probe, of 6 | $ | Min | Failure |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sonnet | a1 | 40 | 7 | 4 | 0.52 | 7.0 | 1 XL timeout (maze, 300 s) |
+| Sonnet | a2 | 40 | 8 | 4 | 0.47 | 17.7 | none |
+| Sonnet | a3 | 0 | 0 | 6 | 0.51 | 8.8 | fixed 60 s handover in the time |
+| Sonnet | b1 | 40 | 8 | 4 | 0.58 | 15.8 | none |
+| Sonnet | b2 | 0 | 0 | 4 | 0.53 | 5.3 | fixed 30 s packing in the time |
+| Sonnet | b3 | 0 | 0 | 4 | 0.54 | 4.8 | fixed 30 s setup and 60 s handover |
+| Haiku | 1 | 10 | 2 | 4 | 0.12 | 13.6 | diagonal moves |
+| Haiku | 2 | 10 | 2 | 6 | 0.20 | 10.6 | diagonal moves |
+| Haiku | 3 | 35 | 6 | 5 | 0.07 | 5.6 | crash on an unreachable product (7 stores) |
+| Opus | 1 | 0 | 0 | 3 | 2.25 | 14.2 | 1.5 s per turn in the time |
+| Opus | 2 | 10 | 2 | 4 | 2.52 | 11.3 | diagonal moves |
+| Opus | 3 | 9 | 2 | 5 | 2.76 | 12.3 | diagonal moves; 1 store with a different time |
+
+</details>
+
+## Herd versions: 0.15.0 against 0.14.14, 0.14.13 and Sonnet (2026-11-29)
 
 The same prompt, word for word, given to Herd in real headless `claude -p` sessions with all hooks on. A Claude Sonnet 5.5 subagent designs in every leg (Herd's default); the builder is Claude Haiku 5.5, except in the last leg, where Sonnet builds too. Scored with the same hidden verifier (48 stores: 40 in tiers S, M and L, 8 in XL) and the six-case robustness probe. Mean ± standard deviation:
 
