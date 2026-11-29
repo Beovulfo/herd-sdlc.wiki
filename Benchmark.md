@@ -2,7 +2,7 @@
 
 ## Latest: Herd against the same prompt with no plugin (2026-11-29)
 
-Herd (Sonnet designs, Haiku builds) was fully correct in 6 of 6 runs at $0.48 per run. Bare Sonnet, same prompt and no plugin, was fully correct in 3 of 6 at $0.52. Bare Opus was fully correct in 0 of 3 at $2.51.
+Herd (Sonnet designs, Haiku builds) was fully correct in 6 of 6 runs at $0.48 per run. Bare Sonnet, same prompt and no plugin, was fully correct in 2 of 6 at $0.52. Bare Opus was fully correct in 0 of 3 at $2.51.
 
 Every leg got the same prompt, word for word, in headless `claude -p` sessions (Claude Code 2.1.332, claude-*-5-5 models). The bare legs ran with no plugin installed. Scored strictly with the hidden verifier (48 stores: 40 in tiers S, M and L, 8 in XL) and the six-case robustness probe. Mean ± standard deviation:
 
@@ -10,7 +10,7 @@ Every leg got the same prompt, word for word, in headless `claude -p` sessions (
 | --- | --- | --- | --- | --- | --- |
 | Runs | 6 | 3 | 6 | 3 | 3 |
 | Valid stores, of 48 | 48.0 ± 0.0 | 48.0 ± 0.0 | 23.8 ± 26.1 | 21.7 ± 16.6 | 7.7 ± 6.6 |
-| Runs with every store valid | 6 of 6 | 3 of 3 | 3 of 6 | 0 of 3 | 0 of 3 |
+| Runs with every store valid | 6 of 6 | 3 of 3 | 2 of 6 | 0 of 3 | 0 of 3 |
 | Bad inputs handled, of 6 | 6.0 ± 0.0 | 6.0 ± 0.0 | 4.3 ± 0.8 | 5.0 ± 1.0 | 4.0 ± 1.0 |
 | Cost per run | $0.48 ± 0.10 | $1.17 ± 0.24 | $0.52 ± 0.04 | $0.13 ± 0.07 | $2.51 ± 0.26 |
 | Active minutes per run | 9.3 ± 0.9 | 26.3 ± 8.3 | 9.9 ± 5.5 | 9.9 ± 4.0 | 12.6 ± 1.5 |
