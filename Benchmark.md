@@ -1,5 +1,39 @@
 # Benchmark: with and without Herd
 
+## Latest: Herd 0.15.0 against 0.14.14, 0.14.13 and Sonnet (2026-11-29)
+
+The same prompt, word for word, given to Herd in real headless `claude -p` sessions with all hooks on. A Claude Sonnet 5.5 subagent designs in every leg (Herd's default); the builder is Claude Haiku 5.5, except in the last leg, where Sonnet builds too. Scored with the same hidden verifier (48 stores: 40 in tiers S, M and L, 8 in XL) and the six-case robustness probe. Mean ± standard deviation:
+
+| | Haiku + Herd 0.15.0 | Haiku + Herd 0.14.14 | Haiku + Herd 0.14.13 | Sonnet + Herd 0.14.14 |
+| --- | --- | --- | --- | --- |
+| Runs | 6 | 6 | 6 | 3 |
+| Stores solved with a valid route, of 48 | **48.0 ± 0.0** | 46.7 ± 2.1 | 32.0 ± 24.8 | **48.0 ± 0.0** |
+| of which XL, of 8 | **8.0 ± 0.0** | 7.7 ± 0.5 | 5.3 ± 4.1 | **8.0 ± 0.0** |
+| Runs with every store valid | **6 of 6** | 4 of 6 | 4 of 6 | **3 of 3** |
+| Bad-input scenarios handled, of 6 | **6.0 ± 0.0** | **6.0 ± 0.0** | 5.8 ± 0.4 | **6.0 ± 0.0** |
+| Cost per run (the session's own cost) | $0.48 ± 0.10 | $0.59 ± 0.10 | $0.42 ± 0.13 | $1.17 ± 0.24 |
+| Active minutes per run | 9.3 ± 0.9 | 11.0 ± 3.1 | 8.1 ± 1.3 | 26.3 ± 8.3 |
+| Main-session turns | 37.3 ± 12.9 | 47.2 ± 13.7 | 35.5 ± 10.7 | 16.0 ± 1.0 |
+| Time saved against list order, XL | 83.8 ± 0.9% | 84.1 ± 0.4% | 83.4 ± 0.9% | 83.6 ± 0.5% |
+
+- **Haiku with Herd 0.15.0 matched Sonnet.** All 6 runs solved all 48 stores and all six bad inputs, at about 40% of the Sonnet leg's cost and 35% of its minutes.
+- **What changed in 0.15.0:** the designer writes a small case by hand before any code (the input as the request describes it, and the whole expected output). Herd freezes it at the first `herd verify`, the guard denies edits to it, and every verify runs the builder's program on it and compares every line. A builder that reads the request more narrowly, or prints a coarser unit, goes red. See the [release notes](https://github.com/Beovulfo/herd-sdlc/releases/tag/v0.15.0).
+- **Limits:** one benchmark task; 6 runs per leg (3 for Sonnet), so Welch p is 0.175 for 0.15.0 against both Haiku legs (information only); the Sonnet leg ran on Herd 0.14.14, not 0.15.0; Sonnet designs in every leg.
+- **Plain baseline:** Haiku with no workflow is in the 0.3.1 table below (41.7 of 48, 0 of 6 runs fully valid); it was not re-run.
+
+<details><summary>Per run, lost stores and adapter notes</summary>
+
+
+
+- **Lost stores.** In S, M, L and XL every lost store comes from three classes: (1) the solution simulates from pick to pick instead of cell by cell, so the verifier sees a non-adjacent move (v0.14.13 run 5, all 48 stores); (2) the reported time leaves out part of the route, so the verifier's recomputation differs, plus crashes on a product the project refuses as unreachable (v0.14.13 run 6); (3) a product on a shelf whose adapter-chosen pick cell sits in a walled-off pocket, so the project refuses it as unreachable (3 M stores and 1 XL store in each of design-leg runs 3 and 5). Class 3 is a limit of the adapter's naive "first walkable neighbour" rule, not of the route logic.
+- **XL timeouts.** None. Every XL store finished in time in every run except v0.14.13 run 6, where one store crashed (class 2) and none timed out.
+- **Adapter conventions.** Projects that need distinct start and checkout markers get the start on the station and the checkout on its first walkable neighbour (up, down, left, right); their route then ends there and is scored without a walk back. One 0.15.0 project (batch b, run 1) reports KPIs that stop at the last pick and leave out the checkout leg, so its S time saved is higher than the others.
+- **Cost and time.** Sonnet costs about 2 to 2.4 times the Haiku cost per run (against the design leg and 0.15.0) and takes about 2.4 to 2.8 times as many active minutes, in about 16 main-session turns against 37 to 47 for Haiku. All three Sonnet runs and all six 0.15.0 runs are valid on all 48 stores.
+
+</details>
+
+## Earlier results: Herd 0.3.1 and 0.12
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/Beovulfo/herd-sdlc/main/examples/supermarket-route/images/simulation.svg" alt="Animation: one basket walked in shopping-list order and on the optimized route, with time and distance bars running" width="860">
 </p>
