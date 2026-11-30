@@ -1,6 +1,36 @@
 # Benchmark: with and without Herd
 
-## Latest: Herd against the same prompt with no plugin (2026-11-29)
+## Latest: Herd 0.18.0 (2026-11-30)
+
+Herd 0.18.0 (Sonnet designs, Haiku 5.5 builds) was fully correct in 3 of 3 runs at $0.51 per run. Its plugin code is the same as v0.15.0, which has 9 runs: 48.0 stores, 9 of 9 fully correct, 6.0 bad inputs, $0.50 ± 0.10, 9.5 ± 1.0 active minutes. Same task, prompt, hidden verifier (48 stores, strict scoring) and six-case robustness probe as below. Leak audits were clean. Mean ± standard deviation:
+
+| | Herd 0.18.0 (3 runs) | Herd 0.15.0 (9 runs) |
+| --- | --- | --- |
+| Valid stores, of 48 | 48.0 ± 0.0 | 48.0 |
+| Runs with every store valid | 3 of 3 | 9 of 9 |
+| Bad inputs handled, of 6 | 6.0 | 6.0 |
+| Cost per run | $0.51 ± 0.05 | $0.50 ± 0.10 |
+| Active minutes per run | 9.3 ± 0.3 | 9.5 ± 1.0 |
+| Main-session turns | 40.7 | |
+
+Per run, Herd 0.18.0:
+
+| Run | Stores, of 48 | Probe, of 6 | $ | Min | Turns |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 48 | 6 | 0.51 | 9.1 | 31 |
+| 2 | 48 | 6 | 0.57 | 9.6 | 49 |
+| 3 | 48 | 6 | 0.46 | 9.1 | 42 |
+
+**Reverted in 0.18.0, and why.** Version 0.18.0 is the v0.15.0 plugin plus the 0.16.1 and 0.16.2 guard fixes (the guard refused Herd's own designer and builder spawns; an interactive terminal omits `run_in_background`; the Stop gate now allows a stop while a Herd subagent runs). Four changes made after 0.15.0 were reverted and are on hold:
+
+- The `narrowings` list in `task.toml` and "Limits the design adds" (0.17.0). Same release: 4 of 6 runs fully correct, 39.8 ± 19.5 stores, $0.45.
+- "Hand-solved cases" shown in the evidence and the PR description (0.17.0).
+- The second look by a separate checker agent (never released; PR #220): 5 of 6 runs fully correct, 47.3 stores, $0.74.
+- `herd pr` opening the PR by default (0.16.0). In 0.18.0 the PR is opt-in again: the request asks for it, or `herd.toml` has `[pr] open = true`.
+
+The text below is history: the 0.15.0 and earlier legs are kept as they were published.
+
+## Herd against the same prompt with no plugin (2026-11-29)
 
 Herd (Sonnet designs, Haiku builds) was fully correct in 6 of 6 runs at $0.48 per run. Bare Sonnet, same prompt and no plugin, was fully correct in 2 of 6 at $0.52. Bare Opus was fully correct in 0 of 3 at $2.51.
 
