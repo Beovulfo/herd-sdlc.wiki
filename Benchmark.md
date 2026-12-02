@@ -1,6 +1,35 @@
 # Benchmark: with and without Herd
 
-## Latest: Herd 0.18.0 (2026-11-30)
+## Suite results: Herd 0.18.1 (2026-12-02)
+
+![Suite summary](https://github.com/Beovulfo/herd-sdlc/raw/main/examples/suite/launch/summary.png)
+
+Herd: Sonnet 5.5 designs, Haiku 5.5 builds. Plain arms: the same prompt to Haiku 5.5 or Sonnet 5.5 with no plugin. Each dot in the image is one run. Every number is mean ± standard deviation, from the stored runs in the repository.
+
+| Task | Arm | Runs | Fully correct | Cases valid, of 48 | Bad inputs, of 6 | $ per run | Minutes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| bus-transfer | **Herd + Haiku** | 10 | **10 of 10** | **48.0 ± 0.0** | **6.0** | 0.54 ± 0.16 | 9.9 ± 2.1 |
+| bus-transfer | Haiku | 10 | 2 of 10 | 43.2 ± 4.5 | 5.4 | 0.39 ± 0.15 | 10.0 ± 3.2 |
+| bus-transfer | Sonnet | 10 | 9 of 10 | 47.1 ± 2.9 | 6.0 | 0.61 ± 0.11 | 5.0 ± 1.5 |
+| supermarket-route | **Herd + Haiku** | 10 | **10 of 10** | **48.0 ± 0.0** | **6.0** | 0.51 ± 0.07 | 9.6 ± 1.4 |
+| supermarket-route | Haiku | 7 | 2 of 7 | 26.4 ± 19.0 | 4.3 | 0.10 ± 0.03 | 7.2 ± 2.7 |
+| supermarket-route | Sonnet | 4 | 2 of 4 | 38.3 ± 17.6 | 5.0 | 0.57 ± 0.03 | 5.0 ± 1.1 |
+
+- **20 of 20** Herd runs were fully correct on the two design-heavy tasks, with zero spread. Plain Haiku: 4 of 17. Plain Sonnet: 11 of 14.
+- **Bug fixes:** 7 harder pytest instances from SWE-bench Verified, 3 runs per arm. Herd and plain Haiku both resolved 6.0 ± 0.0 of 7 per run, and both failed pytest-5840 in every run. Herd cost $0.26 ± 0.13 per instance against $0.014, about 18 times more. On small, well-specified fixes Herd gives no gain.
+- Every run passed a leak audit: no run read the verifier, the probe, published solutions or other runs. Every finding was a command the sandbox blocked.
+
+What each task asks, as the stored runs drew it:
+
+| Supermarket route | Bus transfer |
+| --- | --- |
+| ![simulation](https://github.com/Beovulfo/herd-sdlc/raw/main/examples/supermarket-route/images/simulation.svg) | ![journeys](https://github.com/Beovulfo/herd-sdlc/raw/main/examples/bus-transfer/images/journey.png) |
+
+Full tables, confidence intervals and method: [examples/SUITE.md](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/SUITE.md). Raw data: [bus-transfer/arms](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/bus-transfer/arms), [supermarket-route/suite/arms](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/supermarket-route/suite/arms), [swe-verified](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/swe-verified). Each task folder holds every run's source, adapter and score, so anyone can rescore them.
+
+The sections below are earlier legs, kept as published.
+
+## Herd 0.18.0 (2026-11-30)
 
 Herd 0.18.0 (Sonnet designs, Haiku 5.5 builds) was fully correct in 3 of 3 runs at $0.51 per run. Its plugin code is the same as v0.15.0, which has 9 runs: 48.0 stores, 9 of 9 fully correct, 6.0 bad inputs, $0.50 ± 0.10, 9.5 ± 1.0 active minutes. Same task, prompt, hidden verifier (48 stores, strict scoring) and six-case robustness probe as below. Leak audits were clean. Mean ± standard deviation:
 
@@ -112,13 +141,13 @@ The same prompt, word for word, given to Herd in real headless `claude -p` sessi
 ## Earlier results: Herd 0.3.1 and 0.12
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Beovulfo/herd-sdlc/main/examples/supermarket-route/images/simulation.svg" alt="Animation: one basket walked in shopping-list order and on the optimized route, with time and distance bars running" width="860">
+  <img src="https://github.com/Beovulfo/herd-sdlc/raw/main/examples/supermarket-route/images/simulation.svg" alt="Animation: one basket walked in shopping-list order and on the optimized route, with time and distance bars running" width="860">
 </p>
 
 One short prompt, a route optimizer for picking a shopping list in a supermarket that "works for any layout, even very big ones", was given **6 times each** to four arms: Claude Sonnet 5.5 and Claude Haiku 5.5, each with **Herd 0.3.1** and with no workflow. Every solution was then checked by a hidden verifier it had never seen: 48 generated stores from eight layout families, up to 600 by 400 cells with 200 items, with every walk validated step by step, plus six bad-input scenarios. Two more arms, **Haiku with Herd 0.12.0** and **Haiku with Herd 0.12.1**, were added later with 6 runs each; they were built differently (see below), so read them next to the four arms, not as more of the same kind.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Beovulfo/herd-sdlc/main/examples/supermarket-route/images/layouts.svg" alt="The optimized route on eight generated store layouts: parallel aisles, vertical aisles, islands, random obstacles, comb, L-shape, maze and departments" width="860">
+  <img src="https://github.com/Beovulfo/herd-sdlc/raw/main/examples/supermarket-route/images/layouts.svg" alt="The optimized route on eight generated store layouts: parallel aisles, vertical aisles, islands, random obstacles, comb, L-shape, maze and departments" width="860">
 </p>
 
 Mean ± standard deviation over 6 runs per arm:
@@ -133,7 +162,7 @@ Mean ± standard deviation over 6 runs per arm:
 | Estimated cost per run, API list prices | $0.61 ± 0.09 | $0.29 ± 0.03 | $0.29 ± 0.09 | $0.04 ± 0.02 | $0.76 ± 0.26 (the session's own cost) | $0.35 ± 0.13 (the session's own cost) |
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Beovulfo/herd-sdlc/main/examples/supermarket-route/images/benchmark.svg" alt="Bars for the four 0.3.1 arms (the Haiku + Herd 0.12.0 and 0.12.1 arms are not drawn): stores solved, bad inputs handled, cost per run and time to finish, each with its standard deviation" width="760">
+  <img src="https://github.com/Beovulfo/herd-sdlc/raw/main/examples/supermarket-route/images/benchmark.svg" alt="Bars for the four 0.3.1 arms (the Haiku + Herd 0.12.0 and 0.12.1 arms are not drawn): stores solved, bad inputs handled, cost per run and time to finish, each with its standard deviation" width="760">
 </p>
 
 - **Sonnet with Herd never failed.** All 6 runs solved all 48 stores and handled all six bad inputs. Without Herd, 3 of 6 Sonnet runs lost stores (up to 12), and all six crashed on a malformed map.
