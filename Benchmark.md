@@ -16,7 +16,28 @@ Herd: Sonnet 5.5 designs, Haiku 5.5 builds. Plain arms: the same prompt to Haiku
 | supermarket-route | Sonnet | 4 | 2 of 4 | 38.3 ± 17.6 | 5.0 | 0.57 ± 0.03 | 5.0 ± 1.1 |
 
 - **20 of 20** Herd runs were fully correct on the two design-heavy tasks, with zero spread. Plain Haiku: 4 of 17. Plain Sonnet: 11 of 14.
-- **Bug fixes:** 7 harder pytest instances from SWE-bench Verified, 3 runs per arm. Herd and plain Haiku both resolved 6.0 ± 0.0 of 7 per run, and both failed pytest-5840 in every run. Herd cost $0.26 ± 0.13 per instance against $0.014, about 18 times more. On small, well-specified fixes Herd gives no gain.
+- Herd costs about as much as plain Sonnet and more than plain Haiku.
+
+### Bug fixes and refactors (SWE-bench Verified, refactor-bench)
+
+Haiku 5.5 builds in both arms. A task passes when the hidden tests pass: SWE-bench's FAIL_TO_PASS and PASS_TO_PASS tests, or the refactor behaviour check.
+
+| Task set | Runs | Herd + Haiku | Plain Haiku | Herd $ per task | Plain $ per task | Herd min | Plain min |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Harder SWE-bench: 7 pytest instances | 3 per arm | **6.0 ± 0.0 of 7** | **6.0 ± 0.0 of 7** | 0.26 ± 0.13 | 0.014 ± 0.011 | 4.4 ± 2.1 | 1.1 ± 1.4 |
+| Easy SWE-bench: 5 instances | 1 | 5 of 5 | 5 of 5 | 0.34 | 0.012 | 6.4 | 1.1 |
+| Refactors: 6 flask tasks | 1 | 5 of 6 | 5 of 6 | 0.22 | 0.012 | 4.0 | 0.7 |
+
+Harder SWE-bench, per instance (passes of 3):
+
+| Instance | 5631 | 5840 | 7236 | 7324 | 7490 | 7571 | 8399 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Herd + Haiku | 3 | **0** | 3 | 3 | 3 | 3 | 3 |
+| Plain Haiku | 3 | **0** | 3 | 3 | 3 | 3 | 3 |
+
+- On bug fixes Herd ties plain Haiku and costs 18 to 28 times more. Both arms failed pytest-5840 in all 6 runs. These tasks are small and come with clear tests, so Herd's design step adds cost and no quality.
+- Data: [swe-verified](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/swe-verified) (results/hard-0.18.1.json once PR #287 merges), [refactor-bench](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/refactor-bench). Tables: [SUITE.md](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/SUITE.md).
+
 - Every run passed a leak audit: no run read the verifier, the probe, published solutions or other runs. Every finding was a command the sandbox blocked.
 
 What each task asks, as the stored runs drew it:
