@@ -36,7 +36,7 @@ Harder SWE-bench, per instance (passes of 3):
 | Plain Haiku | 3 | **0** | 3 | 3 | 3 | 3 | 3 |
 | Plain Sonnet |  | **3** |  |  |  |  |  |
 
-- On bug fixes Herd ties plain Haiku and costs 18 to 28 times more. Both arms failed pytest-5840 in all 6 runs; plain Sonnet 5.5 resolved it in 3 of 3 runs ($0.16 per run), so it is hard for Haiku, not unsolvable. These tasks are small and come with clear tests, so Herd's design step adds cost and no quality.
+- On bug fixes Herd ties plain Haiku and costs 18 to 28 times more. Both arms failed pytest-5840 in all 6 runs; plain Sonnet 5.5 resolved it in 3 of 3 runs ($0.16 per run), but read that with care: Haiku found the right root cause, and its fixes failed because the hidden tests check the type of an internal cache key that only the upstream design produces. Sonnet wrote the upstream design, with the upstream code comment almost word for word, so its pass may come from having seen the upstream fix. These tasks are small and come with clear tests, so Herd's design step adds cost and no quality.
 - Data: [swe-verified](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/swe-verified) (results/hard-0.18.1.json once PR #287 merges), [refactor-bench](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/refactor-bench). Tables: [SUITE.md](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/SUITE.md).
 
 - Every run passed a leak audit: no run read the verifier, the probe, published solutions or other runs. Every finding was a command the sandbox blocked.
