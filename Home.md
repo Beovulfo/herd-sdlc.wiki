@@ -13,6 +13,8 @@ Details for [Herd](https://github.com/Beovulfo/herd-sdlc). The [README](https://
 | [Example](Example) | A task file, its evidence, the final report and the pull request |
 | [Attacks](Attacks) | The adversarial pass and its six standard attacks |
 | [Design eval](Design-eval) | Which design step gets the right model of the problem before any code, measured |
+| [Evals](Evals) | The eval suite: datasets, shared metrics, baseline and thresholds, a worked example |
+| [Eval cases](Eval-cases) | Every eval case, one per row |
 | [Review](Review) | The review was removed in 0.13.0, and why |
 | [Hooks and guard](Hooks-and-guard) | The guard hook, the Stop gate, the stop record, the design hook |
 | [Commands](Commands) | Every skill and command |
