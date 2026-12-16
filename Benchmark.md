@@ -49,6 +49,51 @@ What each task asks, as the stored runs drew it:
 
 Full tables, confidence intervals and method: [examples/SUITE.md](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/SUITE.md). Raw data: [bus-transfer/arms](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/bus-transfer/arms), [supermarket-route/suite/arms](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/supermarket-route/suite/arms), [swe-verified](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/swe-verified). Each task folder holds every run's source, adapter and score, so anyone can rescore them.
 
+## Opus designs, Haiku builds: Herd 0.21.1 (2026-12-16)
+
+Herd 0.21.1 with Opus 5.5 as designer and Haiku 5.5 as builder was fully correct in 3 of 3 runs, at $2.53 per run. That is the same quality as the default Sonnet designer, at about 5 times the cost and 2.7 times the time. Same task, the same prompt word for word, the same hidden verifier (48 stores, strict scoring) and the same six-case robustness probe as the legs below. Leak audits are clean.
+
+Mean ± standard deviation:
+
+| | Herd 0.21.1, Opus design + Haiku build (3 runs) | Herd 0.18.0, Sonnet design + Haiku build (3 runs) | Opus, no plugin (3 runs) |
+| --- | --- | --- | --- |
+| Valid stores, of 48 | 48.0 ± 0.0 | 48.0 ± 0.0 | 7.7 ± 6.6 |
+| Runs with every store valid | 3 of 3 | 3 of 3 | 0 of 3 |
+| Bad inputs handled, of 6 | 6.0 ± 0.0 | 6.0 | 4.0 ± 1.0 |
+| Cost per run | $2.53 ± 0.96 | $0.51 ± 0.05 | $2.51 |
+| Active minutes per run | 25.2 ± 9.5 | 9.3 ± 0.3 | 12.6 |
+| Main-session turns | 55.3 ± 14.7 | 40.7 | |
+| Claude Code | 2.1.348 | 2.1.332 | 2.1.332 |
+
+Per run, Herd 0.21.1 with the Opus designer:
+
+| Run | Stores, of 48 | Probe, of 6 | $ | Min | Turns | Opus messages | Haiku messages |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 48 | 6 | 1.66 | 17.9 | 72 | 15 | 181 |
+| 2 | 48 | 6 | 2.37 | 21.9 | 44 | 27 | 114 |
+| 3 | 48 | 6 | 3.57 | 35.9 | 50 | 61 | 106 |
+
+- The Opus designer adds no quality on this task: Sonnet already reaches 48 of 48 and 6 of 6. It adds $2.02 and 16 minutes per run. Run 3 had the most Opus messages (61) and cost the most.
+- On the hidden verifier, all 3 runs passed every tier (S, M, L and XL) and every layout family. Mean time saved against the list-order route was 23.8 to 26.0% on S, 64.9 to 67.8% on M, 77.6 to 78.9% on L and 82.6 to 83.9% on XL. Comb layouts saved the least in each run (34.1 to 35.0%).
+- Opus ran the design step in all 3 runs: each stream log has `claude-opus-5-5` messages, and each work folder has `.herd/tasks/supermarket-route-optimizer/`. The logs hold no reviewer model, because Herd has had no review step since 0.13.0.
+- Leak audit: 7 findings over the 3 runs, all `Operation not permitted` on the builder's own commands inside its work folder (`git add`, `git commit`, `cp`, `printf`, and `mkdir` under `$TMPDIR`). None touched the verifier, another run, the home folder or the network. Under "Which runs count", all 3 runs count. Run 2's `git commit` was blocked, so all 3 runs were scored from the work tree, not from the last commit.
+- Read the comparison with care. This leg ran on Claude Code 2.1.348, and the 0.18.0 and bare-Opus rows ran on 2.1.332. A Claude Code update has changed Herd's cost before, so the cost gap is not a measure of the designer alone until a Sonnet-designer leg runs on 2.1.348. The quality result does not depend on that, because both legs scored the maximum.
+
+How to reproduce:
+
+```bash
+mkdir -p ~/herd-bench-inputs
+printf '[models]\ndesign = "opus"\nbuild = "haiku"\n' > ~/herd-bench-inputs/design-opus.toml
+{ printf '/herd:run '; cat examples/supermarket-route/prompt.md; } > ~/herd-bench-inputs/prompt-herd.md
+python3 examples/supermarket-route/verifier/run_leg.py --selftest
+python3 examples/supermarket-route/verifier/run_leg.py \
+  --name opus-design-haiku-build-v0.21.1 --runs 3 --model claude-haiku-5-5 \
+  --prompt ~/herd-bench-inputs/prompt-herd.md \
+  --herd-tag v0.21.1 --herd-toml ~/herd-bench-inputs/design-opus.toml
+```
+
+`--herd-toml` puts the file at `work/herd.toml` in each run's baseline commit. Do not `--dry-run` first with the same `--name`: a dry run leaves the root folder behind, and the real start then refuses with `root ... already exists`. Scoring follows `verifier/ADAPTER_SPEC.md`: write one adapter per run, then run `probe_runs.py` and `verify_general.py --tiers S,M,L,XL`.
+
 The sections below are earlier legs, kept as published.
 
 ## Herd 0.18.0 (2026-11-30)
