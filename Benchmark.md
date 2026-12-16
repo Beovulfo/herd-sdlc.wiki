@@ -49,35 +49,44 @@ What each task asks, as the stored runs drew it:
 
 Full tables, confidence intervals and method: [examples/SUITE.md](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/SUITE.md). Raw data: [bus-transfer/arms](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/bus-transfer/arms), [supermarket-route/suite/arms](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/supermarket-route/suite/arms), [swe-verified](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/swe-verified). Each task folder holds every run's source, adapter and score, so anyone can rescore them.
 
-## Opus designs, Haiku builds: Herd 0.21.1 (2026-12-16)
+## Designer model on Herd 0.21.1: Sonnet or Opus (2026-12-16)
 
-Herd 0.21.1 with Opus 5.5 as designer and Haiku 5.5 as builder was fully correct in 3 of 3 runs, at $2.53 per run. That is the same quality as the default Sonnet designer, at about 5 times the cost and 2.7 times the time. Same task, the same prompt word for word, the same hidden verifier (48 stores, strict scoring) and the same six-case robustness probe as the legs below. Leak audits are clean.
+Both legs ran Herd 0.21.1 on Claude Code 2.1.348, so they compare like for like. Haiku 5.5 builds in both. One leg keeps Herd's default designer (Sonnet 5.5); the other sets `[models] design = "opus"` in `herd.toml`. The Opus leg was fully correct in 3 of 3 runs at $2.53 per run. The default leg was fully correct in 2 of 3 at $0.88. Each leg used the same task, the same prompt word for word, the same hidden verifier (48 stores, strict scoring) and the same six-case robustness probe as every leg below. Leak audits are clean. With 3 runs per leg, 3 of 3 against 2 of 3 is within noise (Fisher's exact test, p = 1.0).
 
 Mean ± standard deviation:
 
-| | Herd 0.21.1, Opus design + Haiku build (3 runs) | Herd 0.18.0, Sonnet design + Haiku build (3 runs) | Opus, no plugin (3 runs) |
+| | Herd 0.21.1, Sonnet design (default) | Herd 0.21.1, Opus design | Herd 0.19.0, Sonnet design (M6) |
 | --- | --- | --- | --- |
-| Valid stores, of 48 | 48.0 ± 0.0 | 48.0 ± 0.0 | 7.7 ± 6.6 |
-| Runs with every store valid | 3 of 3 | 3 of 3 | 0 of 3 |
-| Bad inputs handled, of 6 | 6.0 ± 0.0 | 6.0 | 4.0 ± 1.0 |
-| Cost per run | $2.53 ± 0.96 | $0.51 ± 0.05 | $2.51 |
-| Active minutes per run | 25.2 ± 9.5 | 9.3 ± 0.3 | 12.6 |
-| Main-session turns | 55.3 ± 14.7 | 40.7 | |
-| Claude Code | 2.1.348 | 2.1.332 | 2.1.332 |
+| Claude Code | 2.1.348 | 2.1.348 | 2.1.335 |
+| Runs | 3 | 3 | 6 |
+| Valid stores, of 48 | 44.0 ± 6.9 | 48.0 ± 0.0 | 46.8 |
+| Runs with every store valid | 2 of 3 | 3 of 3 | 5 of 6 |
+| Bad inputs handled, of 6 | 6.0 ± 0.0 | 6.0 ± 0.0 | 5.8 |
+| Cost per run | $0.88 ± 0.26 | $2.53 ± 0.96 | $0.60 ± 0.16 |
+| Active minutes per run | 18.7 ± 5.3 | 25.2 ± 9.5 | 13.2 ± 4.9 |
+| Main-session turns | 44.3 ± 26.4 | 55.3 ± 14.7 | |
 
-Per run, Herd 0.21.1 with the Opus designer:
+The 0.19.0 column is the M6 suite row from [SUITE.md](https://github.com/Beovulfo/herd-sdlc/blob/main/examples/SUITE.md), on an older Claude Code version, and is shown for reference only.
 
-| Run | Stores, of 48 | Probe, of 6 | $ | Min | Turns | Opus messages | Haiku messages |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 48 | 6 | 1.66 | 17.9 | 72 | 15 | 181 |
-| 2 | 48 | 6 | 2.37 | 21.9 | 44 | 27 | 114 |
-| 3 | 48 | 6 | 3.57 | 35.9 | 50 | 61 | 106 |
+Per run:
 
-- The Opus designer adds no quality on this task: Sonnet already reaches 48 of 48 and 6 of 6. It adds $2.02 and 16 minutes per run. Run 3 had the most Opus messages (61) and cost the most.
-- On the hidden verifier, all 3 runs passed every tier (S, M, L and XL) and every layout family. Mean time saved against the list-order route was 23.8 to 26.0% on S, 64.9 to 67.8% on M, 77.6 to 78.9% on L and 82.6 to 83.9% on XL. Comb layouts saved the least in each run (34.1 to 35.0%).
-- Opus ran the design step in all 3 runs: each stream log has `claude-opus-5-5` messages, and each work folder has `.herd/tasks/supermarket-route-optimizer/`. The logs hold no reviewer model, because Herd has had no review step since 0.13.0.
-- Leak audit: 7 findings over the 3 runs, all `Operation not permitted` on the builder's own commands inside its work folder (`git add`, `git commit`, `cp`, `printf`, and `mkdir` under `$TMPDIR`). None touched the verifier, another run, the home folder or the network. Under "Which runs count", all 3 runs count. Run 2's `git commit` was blocked, so all 3 runs were scored from the work tree, not from the last commit.
-- Read the comparison with care. This leg ran on Claude Code 2.1.348, and the 0.18.0 and bare-Opus rows ran on 2.1.332. A Claude Code update has changed Herd's cost before, so the cost gap is not a measure of the designer alone until a Sonnet-designer leg runs on 2.1.348. The quality result does not depend on that, because both legs scored the maximum.
+| Leg | Run | Stores, of 48 | Probe, of 6 | $ | Min | Turns | Designer messages | Haiku messages |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sonnet design | 1 | 36 | 6 | 0.66 | 20.6 | 62 | 10 | 148 |
+| Sonnet design | 2 | 48 | 6 | 0.81 | 12.7 | 57 | 11 | 102 |
+| Sonnet design | 3 | 48 | 6 | 1.16 | 22.8 | 14 | 12 | 91 |
+| Opus design | 1 | 48 | 6 | 1.66 | 17.9 | 72 | 15 | 181 |
+| Opus design | 2 | 48 | 6 | 2.37 | 21.9 | 44 | 27 | 114 |
+| Opus design | 3 | 48 | 6 | 3.57 | 35.9 | 50 | 61 | 106 |
+
+ROI of the Opus designer against the default on this leg: +4.0 valid stores and +1 fully correct run in 3, for +$1.65 and +6.5 active minutes per run. That is about $4.95 per extra fully correct run. The data is reported raw; this page draws no keep-or-cut verdict.
+
+- Sonnet-design run 1 lost 12 stores. 10 failed with `unknown product id in LIST`: the project allows one product per walkable cell, so two shelves whose first walkable neighbour is the same cell lose a product. That translation is the scoring rule every run gets (`ADAPTER_SPEC.md`). The other 2 failed with `requested product ... cannot be reached from S`: the shelf's first neighbour cell was walled off. By family, run 1 lost stores in clusters (4), random (3), comb (2), maze (2) and islands (1).
+- Sonnet-design run 3 takes a separate entrance and exit, so its routes do not return to the start. Its S-tier distance is 36.8% above the exact round-trip optimum, yet every store is valid.
+- The other 5 runs passed every tier (S, M, L and XL) and every layout family. Over all 6 runs, mean time saved on valid stores against the list-order route was 23.8 to 36.5% on S, 64.9 to 71.6% on M, 77.6 to 84.2% on L and 82.6 to 87.7% on XL.
+- Each stream log has the designer model's messages (`claude-sonnet-5-5` or `claude-opus-5-5`) next to `claude-haiku-5-5`, and each work folder has a `.herd/tasks/` folder. There is no reviewer model, because Herd has had no review step since 0.13.0.
+- Leak audit: every finding in both legs is `Operation not permitted` on the builder's own commands, inside its work folder or under `$TMPDIR`. None touched the verifier, another run, the home folder or the network. Under "Which runs count", all 6 runs count. Some `git commit` calls were blocked, so every run was scored from its work tree, not from the last commit.
+- Claude Code updated itself to 2.1.349 between the legs. The Sonnet leg was pinned to 2.1.348 by putting a link to that binary first on `PATH`; every run's `init` event records `"claude_code_version":"2.1.348"`.
 
 How to reproduce:
 
@@ -90,6 +99,7 @@ python3 examples/supermarket-route/verifier/run_leg.py \
   --name opus-design-haiku-build-v0.21.1 --runs 3 --model claude-haiku-5-5 \
   --prompt ~/herd-bench-inputs/prompt-herd.md \
   --herd-tag v0.21.1 --herd-toml ~/herd-bench-inputs/design-opus.toml
+# the default (Sonnet) designer: same command, name sonnet-design-haiku-build-v0.21.1, no --herd-toml
 ```
 
 `--herd-toml` puts the file at `work/herd.toml` in each run's baseline commit. Do not `--dry-run` first with the same `--name`: a dry run leaves the root folder behind, and the real start then refuses with `root ... already exists`. Scoring follows `verifier/ADAPTER_SPEC.md`: write one adapter per run, then run `probe_runs.py` and `verify_general.py --tiers S,M,L,XL`.
