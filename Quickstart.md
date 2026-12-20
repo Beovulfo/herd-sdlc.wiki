@@ -104,6 +104,14 @@ Copy one, then change the names to match your project.
 
 One file, no new behaviour, one existing check that can fail first: Herd skips triage, the criteria, the gate and the six attacks, but still runs red first, verify and `herd done`.
 
+**Documentation only: docs route**
+
+```text
+/herd:run The README says the export costs 3 USD; it costs 2 USD. Fix the README.
+```
+
+Only docs change: Herd skips the design step and the six attacks, but still runs red first (a check that fails before the edit), verify and `herd done`. If code changes after all, `herd done` refuses until the task is turned into a standard one.
+
 **Isolated, ending in a pull request**
 
 ```text

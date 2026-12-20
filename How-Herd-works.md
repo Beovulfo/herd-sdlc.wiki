@@ -24,13 +24,13 @@ You review evidence (command output, commit SHA, timestamps), not process. The s
 flowchart LR
     A[Goal] --> B[Intake and risk floor<br/>branch herd/slug<br/>opt-in: own worktree]
     B -->|standard| C[Criteria with checks]
-    B -->|trivial: quick route| Q[One criterion, one check]
+    B -->|trivial: quick route<br/>docs only: docs route| Q[Criteria with checks<br/>no design, no attacks]
     C --> K[Second look and 6 attacks<br/>on the design model]
     K --> R[Red first<br/>checks fail before the work]
     Q --> R
     R --> D[Build on the build model:<br/>plan, tests first, code]
     D --> X[Break it<br/>generated cases, scale<br/>6 attacks, each with a command]
-    D -->|quick route| F
+    D -->|quick or docs route| F
     X --> F[herd verify<br/>criteria and attack commands]
     F -->|failing| D
     F -->|passing| G[herd done<br/>evidence report]
@@ -38,7 +38,7 @@ flowchart LR
     G -->|opt-in| P[herd pr<br/>PR with the evidence]
 ```
 
-1. **Intake.** The task gets a folder, `.herd/tasks/<slug>/task.toml`, and a risk floor computed from path rules in `herd.toml` (migrations, auth, billing, and so on). The agent can raise the risk, never lower it. A trivial change takes the **quick route**: one criterion and one check, no criteria interview, no approval question. It is refused at a `high` risk floor and still ends in fresh passing evidence. With `--worktree` (opt-in) the task starts on its own branch in its own git worktree: see [Several tasks at once](How-Herd-works#several-tasks-at-once).
+1. **Intake.** The task gets a folder, `.herd/tasks/<slug>/task.toml`, and a risk floor computed from path rules in `herd.toml` (migrations, auth, billing, and so on). The agent can raise the risk, never lower it. A trivial change takes the **quick route**: one criterion and one check, no criteria interview, no approval question. It is refused at a `high` risk floor and still ends in fresh passing evidence. A change to documentation only takes the **docs route** (`herd init --docs`, 0.24.0): no design step and no attacks, red first kept, and `herd done` refuses if any file that is not documentation changed. With `--worktree` (opt-in) the task starts on its own branch in its own git worktree: see [Several tasks at once](How-Herd-works#several-tasks-at-once).
 
 2. **Criteria.** Every criterion has a `check`: a shell command where exit 0 means pass. Criteria you write are authoritative: the agent quotes your words, adds a `coverage` note saying what the check proves and what it does not. `herd done` and the Stop gate refuse a `human` criterion that is not a verbatim quote of the request Herd recorded at `herd init`: your latest `/herd:run` message, read from the session log (`--request` counts only when there is none). Case, spacing, line wraps, quote marks, dashes, sentence punctuation and Markdown are ignored; words, numbers and operators are not. Your own rewording, recorded with `herd note --human-change "C1: <your words>"`, counts as a source. With no recorded request it is only a warning. At medium and high risk on the standard route they also refuse while `test_budget`, `known_limits` or a human criterion's `coverage` is empty, or while `inputs` is missing, incomplete or written inside a `[[criteria]]` table instead of as top-level `[[inputs]]` tables (each input as you described it, `human`, and as the program receives it, `program`; `inputs = []` for none), and say what to write: only absence and structure are checked, the words are the agent's. The `task.toml` that `herd init` writes shows the `[[inputs]]` table. A criterion with no check is `unchecked` and is never counted as met. `herd detect` proposes the project's real test command. Before any work, `herd verify` runs the checks once: they should fail (red first), and the report shows how many did.
 
