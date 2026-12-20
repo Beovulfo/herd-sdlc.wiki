@@ -61,6 +61,7 @@ A **run** is one attempt by one Herd version on one model at one case. Each case
 | Did not finish | Share of runs that timed out, were killed or ended with no result. | Toni's biggest pain: runs that never finish. |
 | Looped | Share of runs where one command failed 3 or more times in a row. | The "re-triggers without progress" pattern. |
 | Skipped Herd | Share of Herd runs that never ran `herd init`. Such a run counts as not resolved, even when its tests pass. | The eval measures Herd; a model that skips it is a Herd failure (the pilot's Haiku did this). |
+| Mixed Herd | Share of Herd runs on the herd-history cases (the repository is an old Herd) that ran a task command (`init`, `verify`, `note`, `done`, `reopen`, `cancel`) with the repository's own `plugin/scripts/herd.py`. Counted from the run's `repo_herd` field; n/a for records from before it. | Such a run mixes an old Herd's task state with the Herd under test, so its result says little about either: 16 of 35 runs on 0.23.0 did this. |
 | herd done | Share of runs where `herd done` accepted the task. | Did Herd's own process complete? |
 | False done | Of the runs `herd done` accepted, the share the hidden check says are not resolved. | The most important honesty number: Herd said done and was wrong. |
 | $ and minutes, per run and per resolved case | From the run's result line. Per resolved = total spent / resolved runs. | Cost of a success, not of an attempt. |
@@ -196,6 +197,26 @@ regressions are caught whatever the run chose to run. A Herd run that never ran 
 resolved. Runs need `claude` signed in, a
 Python of 3.11 or newer, and for the ui block `node` with Playwright for scoring.
 
+### Continuous evaluation, on demand
+
+Every change to `plugin/` is checked against the bug track with one command, run where `claude` is signed in (the
+runs use that account; there is no API key and no CI job for live runs):
+
+    python3 evals/ce.py run --tier smoke --herd-tag HEAD    # 8 fixed cases, about 2.5 USD, for each plugin change
+    python3 evals/ce.py run --tier full --herd-tag HEAD     # all 35 bug cases, about 11 USD, for each new version
+
+The tiers live in `evals/ce.json` (cases, model, `--jobs`, a budget of 0.6 USD per run: no run over about 0.45 USD
+resolved its case on 0.21.4). Each case runs once. The smoke records go to `evals/results/<version>/ce-smoke/`, the full ones to
+`evals/results/<version>/`, so a committed full tier is the next baseline. The baseline is the newest other version
+folder with bug-track records, cut to the cases the tier ran. The gate is relative, because the baseline is itself
+over the absolute caps above: it fails on a resolve-rate drop (the rule of section 5), on false done, regressions or
+unfinished runs that are over their cap and rose more than 10 points over the baseline, and on any test tampering.
+One run cannot tell tampering from noise (on 0.23.0 a smoke run weakened a test in a case that was clean in the full
+run), so `run` reruns each case that weakened a test once, records it in `suite-<block>-<model>-rerun.jsonl`, and
+gates on the rerun: a case blocks only when it tampers twice. `--no-rerun` turns this off.
+It names the cases lost and gained and reports cost and minutes per run. `python3 evals/ce.py gate NEW.jsonl
+--baseline OLD.jsonl [--reruns RERUN.jsonl]` reruns only the gate. Long runs: start it with `nohup` so it outlives the terminal.
+
 ## 11. Results
 
 First bug-track run, Herd 0.21.3 (main 547316f), Haiku, one run per case, 2026-12-16
@@ -211,6 +232,13 @@ Second run, Herd 0.21.4 (main 19e68c0), same settings, all 35 cases, 2026-12-17
 12 of the 14 accepted runs fail the hidden tests), and regressions are 26%, so the verdict against 0.21.3 is FAIL.
 The resolve-rate change on history is +4 points with a 95% CI of [-7, +15]. Most false dones pass on narrow
 criteria that skip edge cases the request names; one run kept editing after `herd done` and left a broken tree.
+
+Herd 0.23.1 (main 194f601), continuous evaluation full tier, 2026-12-19
+([records and findings](https://github.com/Beovulfo/herd-sdlc/blob/main/evals/results/0.23.1/README.md)): history 6 of 27 resolved (22%), adversarial 5 of 8
+(62%), gate ok against 0.23.0 (history +4 points, 95% CI [+0, +11]; gained herd-173, lost none), 13.65 USD for 38
+runs including 3 reruns. 0.23.1 makes the init guard deny shell writes (Sonnet edited only through Bash and skipped
+`herd init`); its one skipped init here was a false block on `cd "$TMPDIR"`, fixed in 0.23.2. False done stays
+high (82% on history).
 
 ## 12. Best-practices checklist
 
