@@ -1,6 +1,6 @@
 # Hooks and guard
 
-The hooks are the Stop record (`herd stop-record`), the pre-init hook (`herd preinit`, before `herd init` and `herd status`), the guard (`herd guard`), the design hook (`herd design-hook`, when the `herd-designer` subagent stops) and the optional lint hook (`herd lint`). [Commands](Commands) lists each one and [Settings](Settings) the lint hook.
+The hooks are the Stop record (`herd stop-record`), the pre-init hook (`herd preinit`, before `herd init` and `herd status`), the guard (`herd guard`), the design hook (`herd design-hook`, when the `herd-designer` or `herd-judge` subagent stops) and the optional lint hook (`herd lint`). [Commands](Commands) lists each one and [Settings](Settings) the lint hook.
 
 ## Guard
 
