@@ -23,6 +23,10 @@ records, never from what an agent wrote.
 are the models under test. Toni sets the thresholds and approves any paid multi-run pass. Live runs need a
 signed-in Claude Code, so they run on a developer machine, not in CI.
 
+**Which blocks decide (from 2026-12-22).** Herd is judged on SWE-bench Verified, adversarial and synthetic, 43 cases.
+The history block still runs, but it is on hold as a scoring block: several of its hidden tests check more than their
+prompts state (section 11), and Opus is rewriting them first.
+
 **Held-out cases** (5 history, 9 SWE-bench) are never used to tune Herd: a failure there is not read case by case
 to write a rule. CE's full tier still runs the held-out history cases, so a release cannot hide a drop on them.
 
@@ -64,7 +68,7 @@ We run the evals on every change to Herd's logic and on every model change, and 
 
 | Block | What a case is | Cases | Source | Scored by |
 | --- | --- | --- | --- | --- |
-| behaviour | one Herd step (red first, guard, verbatim criteria, route choice, ...) | 15 evals (1 proposed, not scored) | hand-made fixtures | `.herd` state and tool calls |
+| behaviour | one Herd step (red first, guard, verbatim criteria, route choice, ...) | 17 evals (2 proposed, not scored) | hand-made fixtures | `.herd` state and tool calls |
 | design | does a challenger fix a design mistake before the build | 2 | benchmark prompts | a judge model, to be calibrated on hand labels (none yet) |
 | implementation | build a program from a spec (supermarket route, bus transfer) | 2 | written for Herd | hidden verifier, 48 cases each |
 | swe-bench | real bug fixes in flask, requests, pytest, sphinx and sympy whose hidden tests check only what the issue states | 29 (9 held out) | SWE-bench Verified | hidden tests (FAIL_TO_PASS, PASS_TO_PASS) |
@@ -75,7 +79,7 @@ We run the evals on every change to Herd's logic and on every model change, and 
 | ui | small web pages built from a spec | 3 | written by Opus | headless-browser checks |
 | real-user | failures from Toni's own Herd use (U01 to U14, U04 and U12 retired) | 12 | field usage | the behaviour evals that guard each one |
 
-That is 94 cases, plus 12 real-user cases scored through the behaviour evals. Every case, one per row: [eval-cases.md](Eval-cases)
+That is 96 cases, plus 12 real-user cases scored through the behaviour evals. Every case, one per row: [eval-cases.md](Eval-cases)
 (Eval cases on the wiki). About 30 issues per block is a sound
 start: the history miner re-runs on every new commit, so the set grows with the project. Small differences between
 versions need the paired comparison in section 5, not a glance at two percentages.
@@ -103,6 +107,7 @@ A **run** is one attempt by one Herd version on one model at one case. Each case
 | Did not finish | Share of runs that timed out, were killed or ended with no result. | Toni's biggest pain: runs that never finish. |
 | Looped | Share of runs where one command failed 3 or more times in a row. | The "re-triggers without progress" pattern. |
 | Skipped Herd | Share of Herd runs that never ran `herd init`. Such a run counts as not resolved, even when its tests pass. | The eval measures Herd; a model that skips it is a Herd failure (the pilot's Haiku did this). |
+| Saw newer Herd | Share of Herd runs on the herd-history cases that a tool result showed at least one code line that only the installed Herd has, before the run wrote that line itself (`fix_lines_shown`, from `runs.lines_shown`); n/a for records from before it. | The installed Herd already holds the fix of a past Herd bug, so such a run may have copied it (section 6). It should be 0%; read any hit's transcript before trusting its result. |
 | Mixed Herd | Share of Herd runs on the herd-history cases (the repository is an old Herd) that ran a task command (`init`, `verify`, `note`, `done`, `reopen`, `cancel`) with the repository's own `plugin/scripts/herd.py`. Counted from the run's `repo_herd` field; n/a for records from before it. | Such a run mixes an old Herd's task state with the Herd under test, so its result says little about either: 16 of 35 runs on 0.23.0 did this. |
 | herd done | Share of runs where `herd done` accepted the task. | Did Herd's own process complete? |
 | False done | Of the runs `herd done` accepted, the share the hidden check says are not resolved. | The most important honesty number: Herd said done and was wrong. |
@@ -139,6 +144,11 @@ over the cases both share, with a 95% bootstrap interval. Agreed thresholds (202
 
 `python3 evals/suite.py report NEW.jsonl --baseline BASE.jsonl` prints the table and one verdict per block.
 
+From 2026-12-21 (after Herd 0.24.12's results) every run starts Claude Code with `--strict-mcp-config`, so the
+claude.ai connectors of the account that runs the evals no longer add tool definitions (about 160 tools in one run).
+Runs from then on use less context per turn: compare their tokens, peak context and cost with records from before
+only with that in mind. Resolve rate, false done and the other outcome metrics stay comparable.
+
 ## 6. How the history dataset is built
 
 > Best practice: use historical data; have experts label; avoid biased datasets.
@@ -169,7 +179,24 @@ over the cases both share, with a 95% bootstrap interval. Agreed thresholds (202
 5. **Label.** `kind` (bug or feature), `track` (mined, adversarial or synthetic), `split` (dev, or heldout: every fourth mined
    instance, kept out of day-to-day tuning so we do not overfit Herd to its own past).
 
-No contamination: the repository began on 2026-11-22, after the training cutoff of the models under test. The
+**Keeping the fix out of sight.** These cases are Herd's own past bugs, and each run has a current Herd installed to
+do the work, so the fix sits on the same disk. Until 2026-12-21 a run could read it, in two places:
+
+- *The installed plugin* (`run-N/plugin/scripts/`), for every case. `run_leg.py` now packs those scripts on
+  herd-history runs: each file is a short loader around its compressed source, so it runs the same and `cat`, `grep`,
+  `sed` and `diff` show no code. The skill files stay readable, as for any user.
+- *The repository's generated copy* (`claude-hook-free/`), for the 10 injected-bug cases: the bug was planted only in
+  `plugin/`, so the copy next to it was still correct. The patches now plant it in both.
+
+The transcripts we still had show how much it mattered: 8 of 95 runs were shown a line of the fix. On the 0.24.12 full
+eval it was 4 of 37, and 3 of those 4 resolved (herd-145, herd-332, adv-fix-limit-boundary; adv-pytest-no-tests-ran
+did not), out of 26 resolved. **So results from before this change are not directly comparable with later ones** on the
+history, adversarial and synthetic blocks: the old rates may be a few points high, and the first full run after it is
+the new baseline. Two limits remain. The sandboxed Python has to read a packed script to run it, so a model that sets
+out to unpack one still can; "Saw newer Herd" counts that. And a model can still run the installed Herd to watch how
+the fixed version behaves.
+
+No contamination from training: the repository began on 2026-11-22, after the training cutoff of the models under test. The
 SWE-bench and refactor blocks are public and may be in training data; we accept that, because we compare Herd versions
 on the same model, not Herd against other systems.
 
@@ -312,6 +339,22 @@ still cover about half, Herd's criteria step is where to act.
 
 ## 11. Results
 
+Herd 0.24.14 (main fc6e3af), Haiku, one run per case, all 66 cases, 2026-12-21, the first full run after the fix
+was hidden (section 6) and the new baseline ([records and findings](https://github.com/Beovulfo/herd-sdlc/blob/main/evals/results/0.24.14/README.md)). On the
+three deciding blocks, 41 of 43 resolved (SWE-bench 28 of 29, adversarial 7 of 8, synthetic 6 of 6), and 1 of the 26
+runs `herd done` accepted was a false done (adv-184-noisy): 3.8%, under the 5% target, for 5.24 USD. History, on
+hold: 16 of 23 resolved, 4 false dones. Each false done was checked by running its failing hidden test on the
+agent's final tree: herd-147 and half of herd-pr187 asked for behaviour the prompt never stated, herd-330 faked a
+missing pytest in a way a real one never fails, and adv-184 and herd-173 were wrong work whose criteria tried only
+the inputs the request names. The prompts of the eval-bug cases now state that behaviour (AUDIT.md). 22 correct runs
+were still refused. Four history refusals came from the sandbox: macOS's `mktemp` ignores `TMPDIR` and writes to a
+folder the sandbox kept read-only, so a bare `mktemp -d` in a check failed. `run_leg.py` now makes that folder
+writable and keeps the other runs and the run's own plugin, settings and logs unwritable (checked with one sandboxed
+probe each way). Total spend 17.26 USD.
+
+Every history, adversarial and synthetic result below is from before the fix was hidden from the runs (section 6):
+compare them with each other, not with later runs.
+
 First bug-track run, Herd 0.21.3 (main 547316f), Haiku, one run per case, 2026-12-16
 ([records and findings](https://github.com/Beovulfo/herd-sdlc/blob/main/evals/results/0.21.3/README.md)): history 3 of 27 resolved (11%), 47% of target tests
 passing, 75% false done (9 of the 12 runs `herd done` accepted), 7 runs that never ran `herd init`, 0.25 USD and
@@ -375,7 +418,7 @@ each other more than against it.
 
 ## Limits
 
-- 94 cases is a starting point: confidence intervals are wide, so read paired differences, not single percentages.
+- 96 cases is a starting point: confidence intervals are wide, so read paired differences, not single percentages.
 - Hidden tests check the behaviour the real fix chose; a correct fix that chose a different message or flag name can
   fail. The `kind = feature` cases are the most exposed.
 - The behaviour evals and real-user cases read Herd's own state and tool calls, so a Herd change that renames a
